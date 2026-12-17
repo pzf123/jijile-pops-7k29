@@ -1,6 +1,6 @@
 # 集集乐 · 照片碰一碰
 
-**[打开游戏](https://pzf123.github.io/jijile-pops-7k29/)** · [查看游戏文件](./index.html) · [配置云端成绩](#cloud)
+**[打开游戏](https://pzf123.github.io/jijile-pops-7k29/)** · [查看游戏文件](./index.html) · [配置 GitHub Pages](#github-pages-guide) · [配置云端成绩](#cloud)
 
 左右移动手指或鼠标，松开投下照片。两张相同的照片相碰会合成下一级并加分。照片堆到虚线上方停留过久，本局结束。
 
@@ -16,6 +16,59 @@
 | 按下文接入后的成绩 | Supabase 数据库，每次提交新增一行 | 可重新查询，不会恢复球的位置 |
 
 GitHub Pages 负责把网页发给玩家。网页上的操作不会改写 GitHub 仓库。只想在自己的浏览器里记最高分，可以用 [localStorage](https://developer.mozilla.org/zh-CN/docs/Web/API/Window/localStorage)，换设备或换到微信内置浏览器时记录不会自动跟过去。
+
+<a id="github-pages-guide"></a>
+## 用 GitHub Pages 免费发布游戏
+
+只想把游戏链接发给朋友，完成本节就够了。后面的 Supabase 用于共享成绩榜，可以以后再配。以下操作用电脑浏览器即可，不需要安装 Git。
+
+**本仓库已配置好，维护现有游戏直接看第 4 步。** 想用自己的 GitHub 账号发布独立副本，从第 1 步开始。
+
+### 1. 注册账号，准备文件
+
+1. 打开 [GitHub](https://github.com/)，已有账号点 **Sign in** 登录，新用户点 **Sign up** 注册并验证邮箱。
+2. 打开 [游戏仓库](https://github.com/pzf123/jijile-pops-7k29)，点绿色 **Code → Download ZIP**。解压后找到 `index.html`，双击试玩。
+3. 游戏和九张默认照片都在这个文件里。公开发布前确认照片可以公开使用。游戏里的「换照片」只临时生效，不会改写这个文件。
+
+### 2. 新建仓库并上传游戏
+
+1. 打开 [新建仓库](https://github.com/new)。**Owner** 选自己的账号，**Repository name** 填 `my-jijile`，选 **Public**（公开），开启 **Add README**，点击 **Create repository**。公开仓库的文件任何人都能下载。
+2. 在新仓库的 **Code** 页确认分支为 `main`。点击 **Add file → Upload files**，拖入解压出的 `index.html`。不要上传 ZIP 或整个文件夹。
+3. 填写提交说明，例如「上传游戏」，选择直接提交到 `main`，点击 **Commit changes**。回到仓库首页，确认 `index.html` 和 `README.md` 并排显示，这一层就叫根目录。
+
+### 3. 开启 Pages，拿到分享链接
+
+1. 在仓库顶部点击 **Settings**（仓库设置），左侧选 **Pages**。找不到 Settings 时检查顶部更多菜单，确认账号有管理仓库的权限。
+2. 找到 **Build and deployment**，按下表选择，然后点 **Save**。
+
+| 设置项 | 选择 | 含义 |
+| --- | --- | --- |
+| Source | Deploy from a branch | 从指定分支发布 |
+| Branch | main | 使用刚才上传文件的分支 |
+| 目录 | / (root) | 从仓库第一层读取游戏 |
+
+3. 点仓库顶部 **Actions**，等最新的 **pages build and deployment** 显示绿色对勾。首次发布可能需要几分钟。回到 **Settings → Pages**，点击 **Visit site**。
+4. 复制打开后的网址，用无痕窗口试一下能否直接投球、合成，再发到微信里用手机测试。
+
+| 用途 | 本项目示例 |
+| --- | --- |
+| 管理文件 | [github.com/pzf123/jijile-pops-7k29](https://github.com/pzf123/jijile-pops-7k29) |
+| 发给朋友玩 | [pzf123.github.io/jijile-pops-7k29/](https://pzf123.github.io/jijile-pops-7k29/) |
+
+例如账号是 `xiaoming`，仓库叫 `my-jijile`，默认游戏网址就是 `https://xiaoming.github.io/my-jijile/`。以自己 Pages 页面显示的网址为准。
+
+### 4. 更新游戏，保留分享链接
+
+备份旧文件，在电脑上修改并试玩。回到**原仓库**，按第 2 步把同名的 `index.html` 上传到原位置并提交。等 **Actions** 最新部署成功，重新打开原链接即可。只改说明文字时，点击 `README.md` 右上角的铅笔编辑并提交即可。
+
+| 现象 | 解决方法 |
+| --- | --- |
+| 分支列表为空 | 先提交一个文件，再刷新 Pages 设置页 |
+| 打开是说明文字或 404 | 核对网址中的仓库名、分支和目录，确认根目录有小写的 `index.html`，没有多余的 .txt 后缀 |
+| 仍然显示旧版 | 确认最新部署对应刚才的提交，再用无痕窗口打开 |
+| 部署显示红叉 | 在 Actions 中点开失败任务，展开红色步骤查看错误 |
+
+GitHub 官方说明：[上传文件](https://docs.github.com/zh/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) · [配置 Pages 发布源](https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 <a id="cloud"></a>
 ## 给朋友们加一个共享成绩榜
