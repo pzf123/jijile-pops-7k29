@@ -45,7 +45,43 @@ Composite.add(w,[[200,616,440,50],[-25,300,50,900],[425,300,50,900]].map(v=>Bodi
 const icons=Array.from('🐣🐰🐸🐱🐼🐨🦊🐯🦁'),photos=[],colors=['#ffdc63','#ffb9cf','#96eda9','#ffad66','#b2bbff','#92def6','#ff846e','#fff186','#de9aff']
 const radius=i=>17+6*i+i*i*.42,rand=()=>Math.floor(Math.random()*3)
 let x,level,next,score,delay,over,balls,fx
+
+let sparks=[]
+function addPoints(points){
+  const before=score
+  score+=points
+  $('score').textContent=score
+  if(before>500 || score<=500)return
+  const palette=['#ff387d','#ffad00','#7a46ff','#00a99e','#fff']
+  for(const [cx,cy,delay] of [[97,214,0],[301,177,15],[198,266,32],[120,142,47],[278,248,60]]){
+    for(let i=0;i<48;i++){
+      const angle=i*Math.PI/24, speed=1.3+Math.random()*2.8
+      sparks.push({cx,cy,age:-delay,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+        color:palette[i%palette.length]})
+    }
+  }
+}
+function drawFireworks(a){
+  if(!sparks.length)return
+  a.save()
+  a.lineCap='round'
+  a.lineWidth=2.7
+  for(const p of sparks){
+    if(p.age<0)continue
+    const t=p.age, tail=Math.max(0,t-4)
+    const travel=32*(1-Math.exp(-t/32)), prev=32*(1-Math.exp(-tail/32))
+    a.globalAlpha=Math.min(1,(66-t)/36)
+    a.strokeStyle=p.color
+    a.beginPath()
+    a.moveTo(p.cx+p.vx*prev,p.cy+p.vy*prev+.021*tail*tail)
+    a.lineTo(p.cx+p.vx*travel,p.cy+p.vy*travel+.021*t*t)
+    a.stroke()
+  }
+  a.restore()
+}
+
 function reset(){
+sparks=[]
 Composite.clear(w,true);Engine.clear(e)
 balls=new Set;fx=[];score=delay=level=next=0;x=200;over=false
 $('score').textContent=0
@@ -64,7 +100,7 @@ for(let {bodyA:a,bodyB:b} of hits){
 if(!balls.has(a)||!balls.has(b)||a.i!==b.i)continue
 let i=a.i+1,u=(a.position.x+b.position.x)/2,v=(a.position.y+b.position.y)/2
 for(let z of [a,b]){balls.delete(z);Composite.remove(w,z)}
-let points=2**i;score+=points;$('score').textContent=score
+let points=2**i;addPoints(points)
 fx.push({u,v,points,t:40})
 if(i<icons.length)add(i,u,v)
 }
@@ -92,6 +128,7 @@ let r=radius(level);x=Math.max(r,Math.min(400-r,x))
 if(!delay){a.strokeStyle='#ffffff';a.beginPath();a.moveTo(x,60);a.lineTo(x,590);a.stroke();disk(level,x,52,r)}
 a.setLineDash([])
 for(let b of balls)disk(b.i,b.position.x,b.position.y,radius(b.i),b.angle)
+drawFireworks(a)
 a.font='bold 23px system-ui';for(let f of fx)a.fillText('+'+f.points,f.u,f.v+f.t-65)
 
 }
@@ -121,7 +158,7 @@ p.onload=()=>{if(!photos[i]){photos[i]=p;$('list').children[i].firstChild.replac
 p.src='data:image/jpeg;base64,'+src
 })
 let last=0,acc=0
-function frame(t){acc+=Math.min(80,t-last);last=t;while(acc>=1000/60){tick();acc-=1000/60}draw();requestAnimationFrame(frame)}
+function frame(t){acc+=Math.min(80,t-last);last=t;while(acc>=1000/60){if(sparks.length)sparks=sparks.filter(p=>++p.age<66);tick();acc-=1000/60}draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 </script></html>
 
