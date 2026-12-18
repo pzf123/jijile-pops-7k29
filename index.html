@@ -4,7 +4,7 @@ body{margin:0;background:#ebe6ff;color:#372f60;font:bold 15px system-ui;text-ali
 </style>
 <main><header><h1>集集乐</h1><span>得分 <strong id=score>0</strong></span><button id=edit>换照片</button></header>
 <canvas width=800 height=1200></canvas>
-<footer><small>左右移动，松手投下<br>相同图片碰撞升级</small><button id=pause>暂停</button><button id=again>重开</button></footer></main>
+<footer><small>左右移动，松手投下<br>相同图片碰撞升级</small><button id=again>重开</button></footer></main>
 <dialog id=album>点击替换每一级的照片<div id=list></div><button id=closeAlbum>继续游戏</button></dialog>
 <dialog id=end><h2 id=result></h2><button id=replay>再玩一局</button></dialog>
 <script>
@@ -44,11 +44,11 @@ const {Engine,Bodies,Composite,Events}=Matter,e=Engine.create(),w=e.world
 Composite.add(w,[[200,616,440,50],[-25,300,50,900],[425,300,50,900]].map(v=>Bodies.rectangle(...v,{isStatic:true})))
 const icons=Array.from('🐣🐰🐸🐱🐼🐨🦊🐯🦁'),photos=[],colors=['#ffdc63','#ffb9cf','#96eda9','#ffad66','#b2bbff','#92def6','#ff846e','#fff186','#de9aff']
 const radius=i=>17+6*i+i*i*.42,rand=()=>Math.floor(Math.random()*3)
-let x,level,next,score,delay,paused,over,balls,fx
+let x,level,next,score,delay,over,balls,fx
 function reset(){
 Composite.clear(w,true);Engine.clear(e)
-balls=new Set;fx=[];score=delay=level=next=0;x=200;paused=over=false
-$('score').textContent=0;$('pause').textContent='暂停'
+balls=new Set;fx=[];score=delay=level=next=0;x=200;over=false
+$('score').textContent=0
 }
 function add(i,x,y){
 let r=radius(i),b=Bodies.circle(Math.max(r,Math.min(400-r,x)),Math.min(591-r,y),r,{restitution:.23,friction:.35})
@@ -57,7 +57,7 @@ b.i=i;b.age=b.danger=0;balls.add(b);Composite.add(w,b)
 let hits=[]
 Events.on(e,'collisionStart',ev=>hits.push(...ev.pairs))
 function tick(){
-if(paused||over||$('album').open)return
+if(over||$('album').open)return
 delay=Math.max(0,delay-1)
 Engine.update(e,1000/60)
 for(let {bodyA:a,bodyB:b} of hits){
@@ -93,15 +93,15 @@ if(!delay){a.strokeStyle='#ffffff';a.beginPath();a.moveTo(x,60);a.lineTo(x,590);
 a.setLineDash([])
 for(let b of balls)disk(b.i,b.position.x,b.position.y,radius(b.i),b.angle)
 a.font='bold 23px system-ui';for(let f of fx)a.fillText('+'+f.points,f.u,f.v+f.t-65)
-if(paused){a.fillStyle='#32285599';a.fillRect(0,0,400,600);a.fillStyle='white';a.fillText('已暂停',200,300)}
+
 }
 function aim(ev){let d=c.getBoundingClientRect();x=(ev.clientX-d.left)*400/d.width}
 c.onpointermove=aim;c.onpointerdown=ev=>{c.setPointerCapture(ev.pointerId);aim(ev)}
 c.onpointerup=ev=>{
-if(delay||paused||over)return
+if(delay||over)return
 aim(ev);add(level,x,52);level=next;next=rand();delay=28
 }
-$('pause').onclick=()=>{$('pause').textContent=(paused=!paused)?'继续':'暂停'}
+
 $('again').onclick=reset;$('replay').onclick=()=>{$('end').close();reset()}
 $('edit').onclick=()=>$('album').showModal();$('closeAlbum').onclick=()=>$('album').close()
 icons.forEach((s,i)=>{
